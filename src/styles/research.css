@@ -57,10 +57,12 @@
   font-weight: 600;
   list-style: none;
 }
-.record-group > summary::-webkit-details-marker {
+.record-group > summary::-webkit-details-marker,
+.course-material-list summary::-webkit-details-marker {
   display: none;
 }
-.record-group > summary::after {
+.record-group > summary::after,
+.course-material-list summary::after {
   content: '+';
   font-weight: 400;
   font-size: 25px;
@@ -69,7 +71,8 @@
   color: var(--blue);
   flex-shrink: 0;
 }
-.record-group[open] > summary::after {
+.record-group[open] > summary::after,
+.course-material-list details[open] > summary::after {
   content: '−';
 }
 .record-count {
@@ -119,22 +122,28 @@
   max-width: 210px;
 }
 .course-material-list {
+  container-type: inline-size;
   margin: 0 0 30px;
   padding: 0;
   list-style: none;
 }
-.course-material-list a {
+.course-material-list summary {
   display: flex;
   align-items: center;
+  cursor: pointer;
   gap: 24px;
-  padding: 17px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--line);
-  text-decoration: none;
+  list-style: none;
 }
-.course-material-list a:hover strong {
+.course-material-list summary::after {
+  margin-left: auto;
+}
+.course-material-list summary:hover strong,
+.course-material-list details[open] strong {
   color: var(--blue);
 }
-.course-material-list span {
+.course-material-list summary span {
   font: 11px var(--mono);
   color: var(--muted);
   white-space: nowrap;
@@ -143,9 +152,34 @@
   font-size: 17px;
   font-weight: 500;
 }
-.course-material-list svg {
-  margin-left: auto;
-  flex-shrink: 0;
+.course-material-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 12px;
+}
+.course-material-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 16px;
+  font-weight: 600;
+}
+.course-material-list iframe {
+  display: block;
+  width: 100%;
+  /* A 16:9 slide plus the player's navigation bar. */
+  height: calc(56.25cqw + 56px);
+  min-height: 420px;
+  margin-bottom: 24px;
+  border: 0;
+}
+@container (max-width: 720px) {
+  .course-material-list iframe {
+    height: min(75svh, 700px);
+  }
 }
 .work-overviews .project-detail {
   gap: 70px;
@@ -186,7 +220,7 @@
   .funding-totals span {
     font-size: 12px;
   }
-  .course-material-list a {
+  .course-material-list summary {
     gap: 14px;
     align-items: baseline;
   }

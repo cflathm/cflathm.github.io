@@ -1,0 +1,202 @@
+---
+import decks from '../../data/course-decks.json';
+import { readLecture } from '../../lib/lecture';
+import '../../styles/lecture.css';
+
+export function getStaticPaths() {
+  return decks.map((deck) => ({
+    params: {
+      lecture: deck.href
+        .split('/')
+        .pop()!
+        .replace(/\.html$/, ''),
+    },
+    props: { deck },
+  }));
+}
+
+const { deck } = Astro.props;
+const pptx = deck.href.replace(/\.html$/, '.pptx');
+const { slides, artwork } = await readLecture(pptx);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{deck.title}, HCC 3030 {deck.week}</title>
+  </head>
+  <body>
+    <main aria-label={deck.title} tabindex="0">
+      {slides.map((slide, i) => (
+        <section
+          id={`/${i}`}
+          aria-labelledby={`title-${i}`}
+          class:list={{ dark: slide.dark || !i, cover: !i }}
+        >
+          <header>
+            <p class="course">
+              HCC 3030 <span>{deck.week}</span>
+            </p>
+            {i === 0 ? (
+              <h1 id="title-0">{slide.title}</h1>
+            ) : (
+              <h2 id={`title-${i}`}>{slide.title}</h2>
+            )}
+            {slide.lead && <p>{slide.lead}</p>}
+            {i === 0 && (
+              <p class="byline">Christopher Flathmann, Clemson University</p>
+            )}
+          </header>
+          {i === 0 && artwork && <img alt="" src={artwork} />}
+          {slide.pairs && (
+            <dl class:list={{ columns: slide.pairs.length === 2 }}>
+              {slide.pairs.map(([term, explanation]) => (
+                <div>
+                  <dt>{term}</dt>
+                  <dd>{explanation}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {slide.table && (
+            <div
+              class="comparison"
+              role="region"
+              aria-label={slide.title}
+              tabindex="0"
+            >
+              <table>
+                {slide.widths && (
+                  <colgroup>
+                    {slide.widths.map((width) => (
+                      <col style={`width:${width * 100}%`} />
+                    ))}
+                  </colgroup>
+                )}
+                <thead>
+                  <tr>
+                    {slide.table[0].map((cell) => (
+                      <th scope="col">{cell}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {slide.table.slice(1).map(([label, ...cells]) => (
+                    <tr>
+                      <th scope="row">{label}</th>
+                      {cells.map((cell) => (
+                        <td>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {slide.prompt && <p class="prompt">{slide.prompt}</p>}
+        </section>
+      ))}
+    </main>
+    <nav aria-label="Slide controls">
+      <button
+        id="previous"
+        aria-label="Previous slide"
+        aria-keyshortcuts="ArrowLeft"
+        hidden
+      >
+        ‹ <span>Previous</span>
+      </button>
+      <output aria-live="polite" aria-atomic="true"></output>
+      <button
+        id="next"
+        aria-label="Next slide"
+        aria-keyshortcuts="ArrowRight"
+        hidden
+      >
+        <span>Next</span> ›
+      </button>
+      <button
+        id="fullscreen"
+        aria-label="Full screen"
+        title="Full screen"
+        hidden
+      >
+        ⛶
+      </button>
+      <a href={pptx} download aria-label="Download PPTX">
+        <span>Download</span> PPTX
+      </a>
+    </nav>
+    <script>
+      const stage = document.querySelector('main')!;
+      const pages = Array.from(stage.querySelectorAll('section'));
+      const previous = document.querySelector<HTMLButtonElement>('#previous')!;
+      const next = document.querySelector<HTMLButtonElement>('#next')!;
+      const fullscreen =
+        document.querySelector<HTMLButtonElement>('#fullscreen')!;
+      const counter = document.querySelector('output')!;
+      let current = 0;
+
+      function show(index: number) {
+        current = Math.max(0, Math.min(index, pages.length - 1));
+        pages.forEach((page, i) =>
+          page.classList.toggle('current', i === current),
+        );
+        previous.disabled = current === 0;
+        next.disabled = current === pages.length - 1;
+        counter.textContent = `${current + 1} / ${pages.length}`;
+        const heading = pages[current].querySelector('h1, h2')!.textContent;
+        counter.setAttribute(
+          'aria-label',
+          `Slide ${current + 1} of ${pages.length}, ${heading}`,
+        );
+        stage.scrollTop = 0;
+        history.replaceState(null, '', `#/${current}`);
+      }
+
+      const fromHash = () =>
+        show(Number(location.hash.match(/^#\/(\d+)$/)?.[1] ?? 0));
+      document.body.classList.add('playing');
+      previous.hidden = next.hidden = false;
+      previous.onclick = () => show(current - 1);
+      next.onclick = () => show(current + 1);
+      window.addEventListener('hashchange', fromHash);
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+          return;
+        const target = event.target;
+        if (
+          target instanceof HTMLElement &&
+          target.matches('.comparison') &&
+          target.scrollWidth > target.clientWidth
+        )
+          return;
+        const destinations: Record<string, number> = {
+          ArrowLeft: current - 1,
+          ArrowRight: current + 1,
+          Home: 0,
+          End: pages.length - 1,
+        };
+        if (!Object.hasOwn(destinations, event.key)) return;
+        event.preventDefault();
+        show(destinations[event.key]);
+      });
+      if (document.fullscreenEnabled) {
+        fullscreen.hidden = false;
+        fullscreen.onclick = () =>
+          document.fullscreenElement
+            ? document.exitFullscreen()
+            : document.documentElement.requestFullscreen();
+        document.addEventListener('fullscreenchange', () => {
+          fullscreen.title = document.fullscreenElement
+            ? 'Exit full screen'
+            : 'Full screen';
+          fullscreen.setAttribute('aria-label', fullscreen.title);
+        });
+      }
+      fromHash();
+    </script>
+  </body>
+</html>

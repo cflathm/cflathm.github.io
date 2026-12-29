@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat, lstat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { unzipSync } from 'fflate';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -12,6 +13,7 @@ const publications = await readJson('src/data/publications.json');
 const funding = await readJson('src/data/funding.json');
 const navigation = await readJson('src/data/navigation.json');
 const toolPages = await readJson('src/data/tool-pages.json');
+const lectures = await readJson('src/data/course-decks.json');
 const contentPages = [...navigation, ...toolPages];
 const redirects = await readJson('src/data/legacy-redirects.json');
 const archivedAssets = await readJson(
@@ -105,11 +107,34 @@ verify(
     !researchHtml.includes('id="research-highlights-title"'),
   'Research must link to the CV instead of a publication list or research highlights',
 );
-for (const deck of await readJson('src/data/course-decks.json'))
-  verify(
-    researchHtml.includes(`href="${deck.href}"`),
-    `Course deck missing from Research: ${deck.href}`,
+for (const deck of lectures) {
+  const pptx = deck.href.replace(/\.html$/, '.pptx');
+  const player = await readFile(path.join(dist, deck.href), 'utf8');
+  const slides = Object.keys(
+    unzipSync(await readFile(path.join(dist, pptx)), {
+      filter: ({ name }) => /^ppt\/slides\/slide\d+\.xml$/.test(name),
+    }),
   );
+  verify(
+    researchHtml.includes(`href="${deck.href}"`) &&
+      researchHtml.includes(`href="${pptx}"`) &&
+      researchHtml
+        .match(/<iframe\b[^>]*>/g)
+        ?.some(
+          (frame) =>
+            frame.includes(`src="${deck.href}"`) &&
+            frame.includes('title="HCC 3030'),
+        ),
+    `Missing lecture, iframe or download on Research: ${deck.href}`,
+  );
+  verify(
+    slides.length >= 10 &&
+      slides.length <= 15 &&
+      player.match(/<section\b/g)?.length === slides.length &&
+      player.includes(`href="${pptx}"`),
+    `Expected 10–15 matching slides and a PowerPoint link: ${deck.href}`,
+  );
+}
 for (const group of funding.groups) {
   verify(
     group.items.length >= (manifest.fundingCounts[group.title] ?? 0),
@@ -253,7 +278,7 @@ for (const kind of ['overview', 'knowledge', 'protection', 'coordination']) {
       );
   }
 }
-// Retired addresses redirect into the main pages or the two standalone apps.
+// A legacy course URL can also point to the current lecture resource.
 for (const [from, target] of Object.entries(redirects)) {
   const html = await readFile(path.join(dist, from.slice(1)), 'utf8');
   verify(
@@ -266,8 +291,10 @@ for (const [from, target] of Object.entries(redirects)) {
     `Redirect must not be indexed: ${from}`,
   );
   verify(
-    allowedHrefs.has(target.split('#')[0]),
-    `Redirect target is not a top-bar page or tool: ${from}`,
+    allowedHrefs.has(target.split('#')[0]) ||
+      (courseDocuments.has(from) &&
+        lectures.some((deck) => deck.href === target)),
+    `Unexpected redirect target for ${from}: ${target}`,
   );
 }
 const expectedSources = new Set([
@@ -438,8 +465,6 @@ for (const file of outputFiles) {
     }
     if (parsed.hash && target.endsWith('.html')) {
       const id = decodeURIComponent(parsed.hash.slice(1));
-      // Slide decks use Reveal's hash routing rather than element IDs.
-      if (id.startsWith('/')) continue;
       const targetHtml = await documentAt(target);
       verify(
         targetHtml.includes(`id="${id}"`) ||

@@ -34,9 +34,17 @@ The 404 is a utility page, not an additional content destination.
   revenue. Research renders the summaries and full record from this data.
   Its opening paragraphs describe the research scope and funders. Home shows
   the total awards across grants and gifts; About focuses on contributions.
-- Teaching: `src/components/TeachingRecord.astro`. Weekly deck links come from
-  `src/data/course-decks.json`. The original presentations stay in `public/hcc3030/`
-  as course resources, with their existing URLs.
+- Teaching: `src/components/TeachingRecord.astro`. Weekly lecture links come from
+  `src/data/course-decks.json`. Edit the 13 PowerPoints in `public/hcc3030/`.
+  Each lecture has 10–15 slides including its cover. Keep speaker notes suitable
+  for students to download.
+  The build reads slide text, tables and cover art from each PowerPoint and
+  creates an accessible slide viewer at its original HTML address. Research
+  embeds these viewers. No external document service is involved.
+  When editing, duplicate a slide with the layout you need and edit its existing
+  placeholders or table cells. For new layouts or media, update
+  `src/lib/lecture.ts` and `src/pages/hcc3030/[lecture].astro` to match.
+  Original Reveal decks are in `archive/pre-page-consolidation/public/hcc3030/`.
 - Featured findings: `src/data/research-highlights.ts`. These feed Home.
   Keep study findings distinct from design interpretations and link the actual papers.
   The evidence review for Work and About is saved in
@@ -87,8 +95,8 @@ pnpm test
 pnpm preview
 ```
 
-The build exports figures, builds the six main pages and two apps, and generates compatibility
-redirects. Old page addresses are handled by one map in
+The build exports figures, builds the six main pages, two apps and lecture
+viewers, and generates compatibility redirects. Old page addresses are handled by one map in
 `src/data/legacy-redirects.json`; there are no individual legacy page templates.
 Those redirects are present in the production preview and published site.
 

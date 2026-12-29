@@ -1,0 +1,261 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  color: #fffaf3;
+  background: #0d1426;
+}
+main {
+  width: min(100%, 1440px);
+  margin: auto;
+  container-type: inline-size;
+}
+section {
+  --accent: #522d80;
+  background: #fffaf3;
+  color: #17213b;
+  min-height: 56.25cqw;
+  padding: 3.8cqw 5.4cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.9cqw;
+  font-size: 2.15cqw;
+  line-height: 1.3;
+}
+.dark {
+  --accent: #ffb36f;
+  background: #17213b;
+  color: #fffaf3;
+}
+.cover {
+  display: grid;
+  grid-template-columns: 1.3fr minmax(0, 1fr);
+  align-items: center;
+}
+img {
+  width: 100%;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 4cqw;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 1.6cqw 0;
+}
+h1 {
+  font-size: 6cqw;
+  margin-block: 3cqw;
+}
+.course,
+dt,
+.prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+.course {
+  font-size: 1.4cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.course span {
+  margin-left: 1.4em;
+}
+.byline {
+  margin-top: 5cqw;
+  font-size: 1.6cqw;
+}
+dl,
+.comparison {
+  margin-block: auto;
+  font-size: 2cqw;
+}
+dl {
+  display: grid;
+  gap: 1.6cqw;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  gap: 2cqw;
+}
+.columns {
+  grid-template-columns: 1fr 1fr;
+  gap: 5cqw;
+  font-size: 2.35cqw;
+}
+.columns div {
+  display: block;
+}
+.columns dt {
+  margin-bottom: 1cqw;
+  font-size: 2.8cqw;
+}
+.comparison {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  color: #17213b;
+  background: white;
+  text-align: left;
+  font-size: 1.85cqw;
+}
+th,
+td {
+  padding: 0.95cqw 1.2cqw;
+}
+thead {
+  background: #17213b;
+  color: white;
+}
+tbody tr:nth-child(even) {
+  background: #f0ebe5;
+}
+tbody th {
+  color: #522d80;
+}
+header + .prompt {
+  margin-block: auto;
+  font-size: 3.4cqw;
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  gap: clamp(2px, 1vw, 16px);
+  background: #0d1426;
+}
+button,
+a {
+  font:
+    600 16px 'Segoe UI',
+    sans-serif;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  min-width: 44px;
+  padding: 0 10px;
+  line-height: 44px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+button:disabled {
+  color: #9299aa;
+  cursor: default;
+}
+button:enabled:hover,
+a:hover {
+  color: #ffb36f;
+}
+output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#fullscreen {
+  font-size: 24px;
+}
+:focus-visible {
+  outline: 3px solid #4596ef;
+  outline-offset: -3px;
+}
+@media screen {
+  .playing {
+    display: grid;
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr) 56px;
+  }
+  .playing main {
+    max-height: 100%;
+    overflow: auto;
+    width: min(100%, (100dvh - 56px) * 16 / 9);
+  }
+  .playing section:not(.current) {
+    display: none;
+  }
+}
+@media screen and (max-width: 720px), screen and (max-height: 460px) {
+  .playing main {
+    width: 100%;
+    height: 100%;
+  }
+  section {
+    min-height: 100%;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  section,
+  dl,
+  .columns,
+  .columns dt,
+  header + .prompt {
+    font-size: 17px;
+  }
+  .course,
+  .byline {
+    font-size: 14px;
+  }
+  h1,
+  h2 {
+    font-size: 28px;
+    margin: 14px 0;
+  }
+  .cover,
+  .columns,
+  dl div {
+    grid-template-columns: 1fr;
+  }
+  dl {
+    gap: 16px;
+  }
+  dl,
+  .comparison {
+    margin-block: 4px;
+  }
+  .cover img {
+    display: none;
+  }
+  table {
+    font-size: 16px;
+    min-width: 100%;
+    width: auto;
+  }
+  th,
+  td {
+    padding: 9px;
+  }
+  nav span {
+    display: none;
+  }
+  button {
+    font-size: 26px;
+  }
+}
+@media print {
+  @page {
+    size: 13.3333in 7.5in;
+    margin: 0;
+  }
+  body {
+    background: white;
+    print-color-adjust: exact;
+  }
+  nav {
+    display: none;
+  }
+  section {
+    break-inside: avoid;
+    break-after: page;
+  }
+}

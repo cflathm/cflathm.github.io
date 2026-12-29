@@ -10,17 +10,38 @@ import Arrow from './Arrow.astro';
       <span class="record-count">{decks.length} decks</span>
     </summary>
     <p class="record-note">
-      Human-centered AI in disciplinary contexts. These lecture decks open as
-      presentations in your browser.
+      Choose a week to view the slides here or download the PowerPoint file.
     </p>
     <ol class="course-material-list">
       {decks.map((deck) => (
         <li>
-          <a href={deck.href}>
-            <span>{deck.week}</span>
-            <strong>{deck.title}</strong>
-            <Arrow diagonal />
-          </a>
+          <details name="hcc-3030-lectures">
+            <summary>
+              <span>{deck.week}</span>
+              <strong>{deck.title}</strong>
+            </summary>
+            <div class="course-material-actions">
+              <a
+                href={deck.href}
+                aria-label={`Open full page for ${deck.week}, ${deck.title}`}
+              >
+                Open full page <Arrow diagonal />
+              </a>
+              <a
+                href={deck.href.replace(/\.html$/, '.pptx')}
+                download
+                aria-label={`Download PowerPoint for ${deck.week}, ${deck.title}`}
+              >
+                Download PowerPoint
+              </a>
+            </div>
+            <iframe
+              title={`HCC 3030, ${deck.week}, ${deck.title} slides`}
+              src={deck.href}
+              loading="lazy"
+              allowfullscreen
+            ></iframe>
+          </details>
         </li>
       ))}
     </ol>
